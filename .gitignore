@@ -1,0 +1,38 @@
+# Configuration files with sensitive data
+config.php
+
+# Environment files
+.env
+
+# Logs
+*.log
+logs/
+
+# IDE files
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Backup files
+*.bak
+*.backup
+*~
+
+# Temporary files
+tmp/
+temp/
+
+# Compiled files
+*.class
+*.o
+*.so
+
+# Database dumps (should not be committed)
+*.sql.backup
+
