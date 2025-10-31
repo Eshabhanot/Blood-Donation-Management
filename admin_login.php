@@ -4,30 +4,25 @@ require_once 'config.php';
 $error = '';
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-    $username = $_POST['username'] ?? '';
+    $username = trim($_POST['username'] ?? '');
     $password = $_POST['password'] ?? '';
     
-    if (!empty($username) && !empty($password)) {
+    if ($username !== '' && $password !== '') {
         $conn = getDBConnection();
-        $stmt = $conn->prepare("SELECT * FROM admins WHERE username = ?");
+        $stmt = $conn->prepare("SELECT id, username, password FROM admins WHERE username = ?");
         $stmt->bind_param("s", $username);
         $stmt->execute();
         $result = $stmt->get_result();
         
-        if ($result->num_rows == 1) {
-            $admin = $result->fetch_assoc();
-            // For demo purposes, checking password (in production use password_verify)
-            if ($username === 'admin' && $password === 'admin123') {
-                $_SESSION['admin_id'] = $admin['id'];
-                $_SESSION['admin_username'] = $admin['username'];
+        if ($row = $result->fetch_assoc()) {
+            if (password_verify($password, $row['password'])) {
+                $_SESSION['admin_id'] = $row['id'];
+                $_SESSION['admin_username'] = $row['username'];
                 header('Location: admin/dashboard.php');
                 exit();
-            } else {
-                $error = 'Invalid credentials!';
             }
-        } else {
-            $error = 'Invalid credentials!';
         }
+        $error = 'Invalid credentials!';
         $stmt->close();
         $conn->close();
     } else {
@@ -44,30 +39,36 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        body {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+        .page-header {
+            background: linear-gradient(135deg, rgba(230, 19, 19, 0.85), rgba(118, 75, 162, 0.85));
+            color: white;
+            padding: 40px 0;
         }
         .login-card {
             background: white;
-            border-radius: 15px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
         }
     </style>
 </head>
-<body>
-    <div class="container">
+<body style="background:#f8f9fa;">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="index.php"><i class="fas fa-heart-pulse"></i> Blood Bank</a>
+        </div>
+    </nav>
+
+    <div class="page-header">
+        <div class="container">
+            <h3 class="mb-0"><i class="fas fa-user-shield me-2"></i>Admin Login</h3>
+        </div>
+    </div>
+
+    <div class="container py-5">
         <div class="row justify-content-center">
             <div class="col-md-5">
-                <div class="login-card p-5">
-                    <div class="text-center mb-4">
-                        <i class="fas fa-shield-halved fa-3x text-primary mb-3"></i>
-                        <h3>Admin Login</h3>
-                        <p class="text-muted">Blood Donation Management System</p>
-                    </div>
+                <div class="login-card p-4">
+                    <h4 class="mb-3"><i class="fas fa-shield-halved text-danger"></i> Sign in</h4>
                     
                     <?php if ($error): ?>
                     <div class="alert alert-danger">
@@ -75,17 +76,17 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                     </div>
                     <?php endif; ?>
                     
-                    <form method="POST">
+                    <form method="POST" autocomplete="off">
                         <div class="mb-3">
                             <label class="form-label"><i class="fas fa-user"></i> Username</label>
-                            <input type="text" class="form-control" name="username" required>
+                            <input type="text" class="form-control" name="username" required autocomplete="new-username">
                         </div>
                         <div class="mb-3">
                             <label class="form-label"><i class="fas fa-lock"></i> Password</label>
-                            <input type="password" class="form-control" name="password" required>
+                            <input type="password" class="form-control" name="password" required autocomplete="new-password">
                         </div>
-                        <button type="submit" class="btn btn-primary w-100">
-                            <i class="fas fa-sign-in-alt"></i> Login
+                        <button type="submit" class="btn btn-danger w-100">
+                            <i class="fas fa-sign-in-alt"></i> Sign In
                         </button>
                     </form>
                     
@@ -93,14 +94,6 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                         <a href="index.php" class="text-decoration-none">
                             <i class="fas fa-arrow-left"></i> Back to Home
                         </a>
-                    </div>
-                    
-                    <div class="alert alert-info mt-4">
-                        <small>
-                            <strong>Demo Credentials:</strong><br>
-                            Username: <code>admin</code><br>
-                            Password: <code>admin123</code>
-                        </small>
                     </div>
                 </div>
             </div>

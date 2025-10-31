@@ -4,6 +4,15 @@
 CREATE DATABASE IF NOT EXISTS blood_donation;
 USE blood_donation;
 
+-- Table for application users (non-admin)
+CREATE TABLE IF NOT EXISTS users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(100) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 -- Table for storing admin users
 CREATE TABLE IF NOT EXISTS admins (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -45,4 +54,18 @@ CREATE INDEX idx_blood_group ON donors(blood_group);
 CREATE INDEX idx_city ON donors(city);
 CREATE INDEX idx_state ON donors(state);
 CREATE INDEX idx_status ON donors(status);
+
+-- Table for tracking user donation history
+CREATE TABLE IF NOT EXISTS donations (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    amount DECIMAL(10,2) NULL,
+    donation_date DATE NOT NULL,
+    method VARCHAR(50) NULL,
+    recipient VARCHAR(150) NULL,
+    notes TEXT NULL,
+    status ENUM('Completed','Pending','Cancelled') DEFAULT 'Completed',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 

@@ -6,16 +6,48 @@ $conn = getDBConnection();
 
 // Handle status update
 if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['action']) && isset($_POST['donor_id'])) {
-    $donor_id = $_POST['donor_id'];
+    $donor_id = (int)$_POST['donor_id'];
     $action = $_POST['action'];
     $admin_id = getCurrentAdminId();
     
+    // Fetch donor details first (email, last donation)
+    $donorStmt = $conn->prepare("SELECT email, last_donation_date FROM donors WHERE id = ?");
+    $donorStmt->bind_param("i", $donor_id);
+    $donorStmt->execute();
+    $donorRes = $donorStmt->get_result();
+    $donorRow = $donorRes->fetch_assoc();
+    $donorStmt->close();
+
     $status = $action == 'verify' ? 'Verified' : 'Rejected';
     
     $stmt = $conn->prepare("UPDATE donors SET status = ?, verified_by = ?, verified_at = NOW() WHERE id = ?");
     $stmt->bind_param("sii", $status, $admin_id, $donor_id);
     
     if ($stmt->execute()) {
+        // If verified and there is a matching user by email and a last donation date, create a donation record
+        if ($status === 'Verified' && $donorRow && !empty($donorRow['email']) && !empty($donorRow['last_donation_date'])) {
+            $userStmt = $conn->prepare("SELECT id FROM users WHERE email = ?");
+            $userStmt->bind_param("s", $donorRow['email']);
+            $userStmt->execute();
+            $userRes = $userStmt->get_result();
+            if ($user = $userRes->fetch_assoc()) {
+                $userId = (int)$user['id'];
+                // Avoid duplicate entry for same date if it already exists
+                $dupStmt = $conn->prepare("SELECT id FROM donations WHERE user_id = ? AND donation_date = ? LIMIT 1");
+                $dupStmt->bind_param("is", $userId, $donorRow['last_donation_date']);
+                $dupStmt->execute();
+                $dupRes = $dupStmt->get_result();
+                if ($dupRes->num_rows === 0) {
+                    $ins = $conn->prepare("INSERT INTO donations (user_id, amount, donation_date, method, recipient, notes, status) VALUES (?, NULL, ?, 'Blood Donation', 'Blood Bank', 'Auto-recorded from donor verification', 'Completed')");
+                    $ins->bind_param("is", $userId, $donorRow['last_donation_date']);
+                    $ins->execute();
+                    $ins->close();
+                }
+                $dupStmt->close();
+            }
+            $userStmt->close();
+        }
+
         $message = $action == 'verify' ? 'Donor verified successfully!' : 'Donor rejected.';
         $alert_type = $action == 'verify' ? 'success' : 'danger';
         $_SESSION['message'] = $message;

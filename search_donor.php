@@ -93,6 +93,14 @@ $conn->close();
                     <li class="nav-item"><a class="nav-link" href="register_donor.php">Become a Donor</a></li>
                     <?php if (isAdmin()): ?>
                     <li class="nav-item"><a class="nav-link" href="admin/dashboard.php">Admin Panel</a></li>
+                    <li class="nav-item"><a class="nav-link" href="logout.php">Logout</a></li>
+                    <?php elseif (isUser()): ?>
+                    <li class="nav-item"><span class="nav-link">Hi, <?php echo htmlspecialchars($_SESSION['user_name']); ?></span></li>
+                    <li class="nav-item"><a class="nav-link" href="logout.php">Logout</a></li>
+                    <?php else: ?>
+                    <li class="nav-item"><a class="nav-link" href="user_signup.php">Sign Up</a></li>
+                    <li class="nav-item"><a class="nav-link" href="user_login.php">Sign In</a></li>
+                    <li class="nav-item"><a class="nav-link" href="admin_login.php">Admin Login</a></li>
                     <?php endif; ?>
                 </ul>
             </div>
