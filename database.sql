@@ -1,4 +1,4 @@
--- Online Blood Donation Management System
+
 -- Database Schema
 
 CREATE DATABASE IF NOT EXISTS blood_donation;

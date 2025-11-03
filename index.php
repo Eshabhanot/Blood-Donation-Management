@@ -10,11 +10,6 @@ require_once 'config.php';
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        /* .hero-section {
-            background: linear-gradient(135deg, #e61313ff 0%, #764ba2 100%);
-            color: white;
-            padding: 100px 0;
-        } */
             .hero-section {
     position: relative;
     background: url('blood.jpg') center/cover no-repeat;
@@ -23,7 +18,7 @@ require_once 'config.php';
     z-index: 1;
 }
 
-/* Add a gradient + opacity overlay */
+
 .hero-section::before {
     content: "";
     position: absolute;
